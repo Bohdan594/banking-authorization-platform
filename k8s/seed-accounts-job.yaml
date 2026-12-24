@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed-accounts
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed-accounts
+          image: postgres:18
+          command: ["psql"]
+          args:
+            - "-h"
+            - "postgres"
+            - "-U"
+            - "banking"
+            - "-d"
+            - "banking"
+            - "-v"
+            - "ON_ERROR_STOP=1"
+            - "-c"
+            - >-
+              CREATE TABLE IF NOT EXISTS accounts (id text PRIMARY KEY, owner_id text NOT NULL);
+              INSERT INTO accounts (id, owner_id) VALUES ('123', 'alice'), ('456', 'bob')
+              ON CONFLICT (id) DO NOTHING;
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: banking-postgres
+                  key: POSTGRES_PASSWORD

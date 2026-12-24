@@ -1,0 +1,15 @@
+/docs/
+/docker-compose.yml
+/k8s/authorization-service-deployment.yaml
+/opa/opa_groups.json
+/services/postgres-datasource/schema.sql
+
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.zip
+/banking-bundle*.tar.gz

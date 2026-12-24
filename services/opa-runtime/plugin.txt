@@ -1,0 +1,33 @@
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/open-policy-agent/opa/v1/plugins"
+)
+
+// ---------- Plugin ----------
+
+type plugin struct{}
+
+func (*plugin) Start(ctx context.Context) error {
+	fmt.Println("Плагін груп запущено")
+	return nil
+}
+
+func (*plugin) Stop(ctx context.Context) {}
+
+func (*plugin) Reconfigure(ctx context.Context, any) {}
+
+// ---------- Factory ----------
+
+type factory struct{}
+
+func (factory) Validate(_ *plugins.Manager, _ []byte) (any, error) {
+	return struct{}{}, nil
+}
+
+func (factory) New(_ *plugins.Manager, _ any) plugins.Plugin {
+	return &plugin{}
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package datasource;
+
+option go_package = "example.com/banking-authorization-platform/proto";
+
+service DatasourceService {
+  rpc ListUserGroups(ListUserGroupsRequest) returns (ListUserGroupsResponse);
+}
+
+message ListUserGroupsRequest {}
+
+message ListUserGroupsResponse {
+  repeated UserGroupMembership memberships = 1;
+}
+
+message UserGroupMembership {
+  string user_id = 1;
+  string group_name = 2;
+}

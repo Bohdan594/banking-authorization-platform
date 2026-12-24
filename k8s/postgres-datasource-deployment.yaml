@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-datasource
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-datasource
+  template:
+    metadata:
+      labels:
+        app: postgres-datasource
+    spec:
+      containers:
+        - name: postgres-datasource
+          image: postgres-datasource:metrics-v2
+          imagePullPolicy: Never
+          env:
+            - name: BANKING_DATASOURCE_ADDR
+              value: ":50052"
+            - name: BANKING_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: banking-account-db
+                  key: BANKING_DATABASE_URL
+            - name: BANKING_REDIS_ADDR
+              value: "redis:6379"

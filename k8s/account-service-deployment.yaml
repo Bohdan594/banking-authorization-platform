@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: account-service
+  template:
+    metadata:
+      labels:
+        app: account-service
+    spec:
+      containers:
+        - name: account-service
+          image: account-service:local-v3
+          imagePullPolicy: Never
+          #---------------------
+          readinessProbe:
+            exec:
+              command: ["/bin/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/readyz"]
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            exec:
+              command: ["/bin/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/livez"]
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          startupProbe:
+            exec:
+              command: ["/bin/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/livez"]
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 6
+
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+          #---------------------
+          env:
+            - name: BANKING_HTTP_ADDR
+              value: "127.0.0.1:8080"
+            - name: BANKING_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: banking-account-db
+                  key: BANKING_DATABASE_URL
+#---------------------------------------------
+        - name: authorization-sidecar
+          image: authorization-sidecar:local
+          imagePullPolicy: Never
+          env:
+            - name: BANKING_HTTP_ADDR
+              value: ":8082"
+            - name: BANKING_AUTHORIZATION_ADDR
+              value: "authorization-service:50051"
+        - name: payment-service
+          image: payment-service:local-v2
+          imagePullPolicy: Never
+          env:
+            - name: BANKING_HTTP_ADDR
+              value: "localhost:8081"

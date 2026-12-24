@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package authorization.v1;
+
+option go_package = "example.com/banking-authorization-platform/proto";
+
+message CheckPermissionRequest {
+  string user_id = 1;
+  string action = 2;
+  string account_id = 3;
+}
+
+message CheckPermissionResponse {
+  bool allowed = 1;
+}
+
+service AuthorizationService {
+  rpc CheckPermission(CheckPermissionRequest) returns (CheckPermissionResponse);
+}

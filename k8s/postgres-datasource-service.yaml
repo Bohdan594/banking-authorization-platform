@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-datasource
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres-datasource
+  ports:
+    - name: grpc
+      port: 50052
+      targetPort: 50052
+    - name: metrics
+      port: 9091
+      targetPort: 9091

@@ -1,0 +1,15 @@
+plugins:
+  banking_groups:
+    datasource_address: "127.0.0.1:50053"
+    refresh_interval_seconds: 10
+services:
+  local_registry:
+    url: "http://127.0.0.1:5000"
+    type: oci
+bundles:
+  banking:
+    service: local_registry
+    resource: "127.0.0.1:5000/banking-policies:current"
+    polling:
+      min_delay_seconds: 5
+      max_delay_seconds: 10

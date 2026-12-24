@@ -1,0 +1,9 @@
+rules:
+  imports:
+    unresolved-reference:
+      level: error
+      except-paths:
+        - data.authorization_data.user_groups
+        - data.authorization_data.groups_source
+        - data.authorization_data.groups_valid_until
+        - data.authorization_data
